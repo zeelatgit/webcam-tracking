@@ -8,7 +8,7 @@ Claude keeps this file up to date. Zeel can edit it too.
 
 ## Where we are
 
-Last updated: 26 December 2026
+Last updated: 30 December 2026
 
 - [x] Create an empty git repo
 - [x] Choose what to detect: a human hand
@@ -24,7 +24,9 @@ Last updated: 26 December 2026
 - [x] Install Ultralytics
 - [x] Try a detector that someone else already trained
 - [x] Experiment with the confidence limit
-- [ ] Get the hand pictures and look at how they are labelled **(next)**
+- [x] Download the hand pictures
+- [x] Learn how the pictures are labelled
+- [ ] Make box-only labels for training **(next)**
 - [ ] Train a hand detector
 - [ ] Add tracking
 
@@ -63,6 +65,10 @@ One-time fix, done on 25 December 2026: `export PATH="/usr/bin:$PATH"` at the en
 | `python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132` | Installs PyTorch from its own site, in the version built for CUDA 13.2. |
 | `python -c "code"` | Runs a bit of Python without needing a file. |
 | `python -m pip install ultralytics` | Installs Ultralytics, which has ready-trained detectors and training tools. |
+| `mkdir -p FOLDER` | Makes a folder, plus any missing parent folders. |
+| `curl -L -O URL` | Downloads a file. `-L` follows redirects, `-O` keeps its original name. |
+| `unzip -q FILE -d FOLDER` | Unpacks a zip into a folder. `-q` means quiet. |
+| `ls FOLDER \| wc -l` | Counts what is in a folder: `\|` passes the list to `wc -l`, which counts lines. |
 | `git config user.name "..."` | Sets the name on your commits, for this project only. `user.email` does the same for the email. |
 | `git add FILE` | Chooses which files go in the next snapshot. |
 | `git commit -m "message"` | Saves the snapshot with a short message. |
@@ -103,7 +109,7 @@ One-time fix, done on 25 December 2026: `export PATH="/usr/bin:$PATH"` at the en
 - **A fresh PyTorch in `.venv`:** the conda environment `torch_cuda128` already has PyTorch 2.7.1, but a separate copy keeps older projects safe.
 - **Git Bash inside VS Code:** Zeel is used to Linux commands.
 - **GitHub account:** `zeelatgit`. The repo is [zeelatgit/webcam-tracking](https://github.com/zeelatgit/webcam-tracking), and `main` is linked to it.
-- **Training pictures (planned):** the [Ultralytics hand keypoints dataset](https://docs.ultralytics.com/datasets/pose/hand-keypoints), 26,768 pictures, about 369 MB. Not downloaded yet.
+- **Training pictures:** the [Ultralytics hand keypoints dataset](https://docs.ultralytics.com/datasets/pose/hand-keypoints), 26,768 pictures, about 369 MB. They are in `Perception/datasets/hand-keypoints`, next to this repo and not inside it, so git never sees them.
 
 ## The computer
 
@@ -142,10 +148,18 @@ One-time fix, done on 25 December 2026: `export PATH="/usr/bin:$PATH"` at the en
 - Zeel compared `conf` values: 0.5 worked best, and 0.88 showed nothing. The model always called a hand "person", and Zeel worked out that it has no "hand" class. That is why we need to train our own.
 - Claude committed and pushed this milestone at Zeel's request. `.gitignore` now skips `.pt` model files too.
 
+### 30 December 2026
+
+- Zeel downloaded and unpacked the hand pictures: 18,776 for training and 7,992 for checking (`val`).
+- Each label line has 68 numbers: 1 class, 4 for the box, then 21 hand points with 3 numbers each.
+- The 4 box numbers are the centre (x, y), width and height, as fractions of the picture size. To get an edge, move half the width or height from the centre.
+- Zeel wrote `show_label.py`, which draws a label's box on its picture. It fits the hand.
+- Every training label has exactly one hand. Ultralytics would misread the 63 extra numbers when training a box-only detector, so the next step is to make labels with only the first 5 numbers.
+
 ## Saving your work
 
 ```bash
-git add NOTES.md webcam.py
+git add NOTES.md webcam.py show_label.py
 git commit -m "Say what changed"
 git push
 ```

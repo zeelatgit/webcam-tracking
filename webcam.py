@@ -11,7 +11,7 @@ while True:
         break
 
     frame = cv2.flip(frame, 1)   
-    results = model(frame, conf=0.05)
+    results = model(frame, conf=0.6)
     frame = results[0].plot()
     cv2.imshow("Webcam", frame)
 
